@@ -79,4 +79,4 @@ and must be that host), https only, no redirects, at most 256 KB for the list, 1
 Echo's media folder, no hidden files, no `.so`, `.dex`, `.apk`, `.jar`, `.dll` or other program
 files, and the existing path-traversal guard.
 
-Android reads the APK's signer on API 28+. This code has not run on a headset yet.
+Android reads the APK's signer on API 28+. This code has run on a Quest 3 ( Proven by repo owner, Crafter-1 )
