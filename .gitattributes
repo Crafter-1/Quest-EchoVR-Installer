@@ -1,0 +1,5 @@
+# The signature tests compare files byte for byte, so git must not touch these.
+Tests~/NevrManifest.Tests/Fixtures/** -text
+
+# Some tests read the C# source and look for exact line endings.
+*.cs text eol=lf
