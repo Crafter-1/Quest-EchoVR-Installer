@@ -70,13 +70,8 @@ it counts. Only the zip the accepted manifest names is extracted. The unsigned `
 earlier installers saved is removed. If the release has no `game-data` artifact the download does not
 start and the screen says so; there is no fallback to another server or file name.
 
-**Game data update list stays unsigned.** The asset sync from the cdn.echovr.de update list
-(run after the zip is extracted) is still not covered by a signature or hashes in the signed
-manifest. Until it is, the update list is held to: the pinned address
-`https://cdn.echovr.de/quest/updates/update.manifest` (its own Base URL is ignored for downloads
-and must be that address or the older `https://files.echovr.de/updates/quest`), https only, no redirects, at most 256 KB for the list, 1000 entries,
-128 MB per file and 512 MB in all, writes and deletes only under `asset_patches/` and `files/` in
-Echo's media folder, no hidden files, no `.so`, `.dex`, `.apk`, `.jar`, `.dll` or other program
-files, and the existing path-traversal guard.
+**Nothing unsigned is downloaded.** Earlier installers also pulled six `asset_patches/` files from an
+unsigned update list after the zip was extracted. They were for a library only the older community
+APK carried, so the signed APK never read them, and that step is gone.
 
 Android reads the APK's signer on API 28+. This code has run on a Quest 3 ( Proven by repo owner, Crafter-1 )

@@ -42,7 +42,7 @@ public class Download : MonoBehaviour
     private int _total;
     private string _unit;
     private int _stage = 1;
-    private const int StageTotal = 4;
+    private const int StageTotal = 3;
     private string _lastError;
     private string _downloadedZipPath;
     private bool _extractionStarted;
@@ -563,10 +563,10 @@ public class Download : MonoBehaviour
         }
 
         _extractionComplete = true;
-        yield return FinishDataSetup();
+        FinishDataSetup();
     }
 
-    private IEnumerator FinishDataSetup()
+    private void FinishDataSetup()
     {
         InstallerLog.Mark("DATA_SETUP_FINISH_START");
         if (updateManager == null)
@@ -574,34 +574,6 @@ public class Download : MonoBehaviour
 
         if (updateManager == null)
             updateManager = gameObject.AddComponent<QuestUpdateManager>();
-
-        SetProgress("Applying Echo updates", 4, 0, " files");
-        bool updateFinished = false;
-        bool updateSucceeded = false;
-        string updateError = null;
-
-        yield return updateManager.SynchronizeAssets(
-            (success, error) =>
-            {
-                updateSucceeded = success;
-                updateError = error;
-                updateFinished = true;
-            },
-            (message, completed, total) =>
-            {
-                _title = message;
-                _stage = 4;
-                _progress = completed;
-                _total = total;
-                _unit = " files";
-            });
-
-        if (!updateFinished || !updateSucceeded)
-        {
-            InstallerLog.Error("DATA_SETUP_UPDATE_FAILED | " + updateError);
-            FailDataSetup(updateError ?? "The Echo asset update did not complete.");
-            yield break;
-        }
 
         SetProgress("Data ready!", StageTotal, 1, "");
         InstallerLog.Mark("DATA_SETUP_COMPLETE");

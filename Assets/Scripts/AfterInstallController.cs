@@ -250,9 +250,9 @@ public class AfterInstallController : MonoBehaviour
         {
             case NevrInstallAction.AlreadyCurrent:
                 InstallerLog.Mark("UPDATE_APK_CURRENT");
-                yield return SynchronizeUpdateAssets(
+                FinishUpdate(
                     finalizeInstallMarker: false,
-                    successMessage: "Echo VR is up to date. All update assets were verified.");
+                    successMessage: "Echo VR is up to date.");
                 break;
             case NevrInstallAction.NewerInstalled:
                 FinishUpdateWithError(
@@ -415,48 +415,21 @@ public class AfterInstallController : MonoBehaviour
             yield break;
         }
 
-        yield return SynchronizeUpdateAssets(
+        FinishUpdate(
             finalizeInstallMarker: true,
-            successMessage: "Echo VR and its update assets are now up to date.");
+            successMessage: "Echo VR is now up to date.");
     }
 
-    private System.Collections.IEnumerator SynchronizeUpdateAssets(
-        bool finalizeInstallMarker,
-        string successMessage)
+    private void FinishUpdate(bool finalizeInstallMarker, string successMessage)
     {
-        QuestUpdateManager manager = GetUpdateManager();
-        bool finished = false;
-        bool succeeded = false;
-        string updateError = null;
-
-        yield return manager.SynchronizeAssets(
-            (success, error) =>
-            {
-                succeeded = success;
-                updateError = error;
-                finished = true;
-            },
-            (message, completed, total) =>
-                SetStatus(total > 0
-                    ? $"{message}\n{completed}/{total} files"
-                    : message));
-
-        if (!finished || !succeeded)
-        {
-            _apkUpdateInProgress = false;
-            FinishUpdateWithError(updateError ?? "The update did not complete.");
-            yield break;
-        }
-
-        if (finalizeInstallMarker &&
-            !manager.FinalizePendingInstall(out string markerError))
-        {
-            _apkUpdateInProgress = false;
-            FinishUpdateWithError("Update installed, but version tracking failed: " + markerError);
-            yield break;
-        }
-
         _apkUpdateInProgress = false;
+        if (finalizeInstallMarker &&
+            !GetUpdateManager().FinalizePendingInstall(out string markerError))
+        {
+            FinishUpdateWithError("Update installed, but version tracking failed: " + markerError);
+            return;
+        }
+
         SetUpdateBusy(false);
         RefreshState();
         SetStatus(successMessage);
