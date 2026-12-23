@@ -17,10 +17,12 @@ public class NevrGameDataPolicyTests
         return manifest;
     }
 
-    [Fact]
-    public void RealLookingManifestIsAccepted()
+    [Theory]
+    [InlineData("https://cdn.echovr.de/quest/updates")]
+    [InlineData("https://files.echovr.de/updates/quest")]
+    public void RealLookingManifestIsAccepted(string baseUrl)
     {
-        QuestUpdateManifest m = Parse(Manifest("https://files.echovr.de/updates/quest",
+        QuestUpdateManifest m = Parse(Manifest(baseUrl,
             "add asset_patches/489bb35d53ca50e9/2dfe2e7610506f03 " + Sha,
             "del asset_patches/e2efe7289d5985b8/3fa6d25bc24a7b01 " + Sha));
         Assert.Null(NevrGameDataPolicy.Check(m));
@@ -32,6 +34,8 @@ public class NevrGameDataPolicyTests
     [InlineData("https://user@files.echovr.de/updates/quest")]
     [InlineData("https://files.echovr.de:8443/updates/quest")]
     [InlineData("https://files.echovr.de/other")]
+    [InlineData("https://cdn.echovr.de/updates/quest")]
+    [InlineData("https://files.echovr.de/quest/updates")]
     public void BaseUrlOtherThanThePinnedOneIsRefused(string baseUrl)
     {
         QuestUpdateManifest m = Parse(Manifest(baseUrl, "add asset_patches/a/b " + Sha));
@@ -90,10 +94,10 @@ public class NevrGameDataPolicyTests
     public void AssetUrlIsBuiltFromThePinnedBaseNotTheFile()
     {
         Assert.Equal(
-            "https://files.echovr.de/updates/quest/asset_patches/a/b",
+            "https://cdn.echovr.de/quest/updates/asset_patches/a/b",
             NevrGameDataPolicy.BuildAssetUrl("asset_patches/a/b"));
         Assert.StartsWith("https://", NevrGameDataPolicy.ManifestUrl);
-        Assert.Equal("https://files.echovr.de/updates/quest/update.manifest", NevrGameDataPolicy.ManifestUrl);
+        Assert.Equal("https://cdn.echovr.de/quest/updates/update.manifest", NevrGameDataPolicy.ManifestUrl);
     }
 
     [Fact]

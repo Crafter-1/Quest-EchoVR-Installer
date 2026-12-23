@@ -1,13 +1,19 @@
 using System;
 
-// What the unsigned game-data update list (files.echovr.de/updates/quest/update.manifest)
+// What the unsigned game-data update list (cdn.echovr.de/quest/updates/update.manifest)
 // may ask the installer to do. The list is not signed, so it is held to a fixed host, fixed
 // size limits and a short list of places it may write. The game-data zip itself is not covered
 // by this: it comes from the signed manifest's game-data artifact (see NevrGameData).
 public static class NevrGameDataPolicy
 {
-    public const string PinnedHost = "files.echovr.de";
-    public const string PinnedBasePath = "/updates/quest";
+    public const string PinnedHost = "cdn.echovr.de";
+    public const string PinnedBasePath = "/quest/updates";
+
+    // The list moved here from this older address and still names it in its Base URL line.
+    // Accepted as a label only: every download uses AssetBaseUrl.
+    private const string FormerHost = "files.echovr.de";
+    private const string FormerBasePath = "/updates/quest";
+
     public const string AssetBaseUrl = "https://" + PinnedHost + PinnedBasePath + "/";
     public const string ManifestUrl = AssetBaseUrl + "update.manifest";
 
@@ -52,13 +58,18 @@ public static class NevrGameDataPolicy
         if (!Uri.TryCreate(baseUrl, UriKind.Absolute, out Uri uri))
             return false;
 
+        return IsAddress(uri, PinnedHost, PinnedBasePath) || IsAddress(uri, FormerHost, FormerBasePath);
+    }
+
+    private static bool IsAddress(Uri uri, string host, string basePath)
+    {
         return uri.Scheme == Uri.UriSchemeHttps &&
-               string.Equals(uri.Host, PinnedHost, StringComparison.OrdinalIgnoreCase) &&
+               string.Equals(uri.Host, host, StringComparison.OrdinalIgnoreCase) &&
                uri.IsDefaultPort &&
                string.IsNullOrEmpty(uri.UserInfo) &&
                string.IsNullOrEmpty(uri.Query) &&
                string.IsNullOrEmpty(uri.Fragment) &&
-               string.Equals(uri.AbsolutePath.TrimEnd('/'), PinnedBasePath, StringComparison.Ordinal);
+               string.Equals(uri.AbsolutePath.TrimEnd('/'), basePath, StringComparison.Ordinal);
     }
 
     // `normalizedPath` is relative to Echo's media folder, already past the traversal checks.
