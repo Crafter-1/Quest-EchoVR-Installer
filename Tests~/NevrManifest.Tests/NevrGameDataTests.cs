@@ -58,6 +58,28 @@ public class NevrGameDataTests
         Assert.Equal("4987566", a.EchoBuild);
     }
 
+    // The live list of 2026-12-22: the entry has a "pin" and no "echo_build", and every install was refused.
+    [Fact]
+    public void GameDataNamedByItsPinParses()
+    {
+        NevrArtifact a = Pick(ParseOk(WithGameData(n =>
+            n["game_data"] = new JObject { ["data_version"] = "5932408047", ["pin"] = "5932408047" })));
+        Assert.Equal(LivePath, a.Path);
+        Assert.Equal("5932408047", a.EchoBuild);
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("59x2408047")]
+    [InlineData("5932408047\n")]
+    public void AnInvalidPinIsRefused(string pin)
+    {
+        byte[] bytes = WithGameData(n =>
+            n["game_data"] = new JObject { ["data_version"] = "5932408047", ["pin"] = pin });
+        Assert.False(NevrManifest.TryParse(bytes, out _, out string error));
+        Assert.False(string.IsNullOrEmpty(error));
+    }
+
     [Fact]
     public void TheApkIsStillPickedNextToGameData()
     {
