@@ -384,7 +384,7 @@ public sealed class NevrManifest
 
         if (!(node["game_data"] is JObject gameData) ||
             !RequireString(gameData, "data_version", out string dataVersion, out error) ||
-            !RequireString(gameData, "echo_build", out string echoBuild, out error) ||
+            !RequireBuildOrPin(gameData, out string echoBuild, out error) ||
             !DigitsPattern.IsMatch(dataVersion) ||
             !DigitsPattern.IsMatch(echoBuild))
         {
@@ -404,6 +404,15 @@ public sealed class NevrManifest
             EchoBuild = echoBuild
         };
         return true;
+    }
+
+    // The list names the data either by the store build it was compared with ("echo_build") or by the
+    // file set it was checked against ("pin"). Either one identifies it; "echo_build" wins if both are there.
+    private static bool RequireBuildOrPin(JObject gameData, out string value, out string error)
+    {
+        return gameData.ContainsKey("echo_build") || !gameData.ContainsKey("pin")
+            ? RequireString(gameData, "echo_build", out value, out error)
+            : RequireString(gameData, "pin", out value, out error);
     }
 
     private static bool RequireString(JObject node, string name, out string value, out string error)
