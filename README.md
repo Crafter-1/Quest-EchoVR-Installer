@@ -12,6 +12,8 @@ For full instructions on how to install this on your quest, please read https://
 ## Notes
 For this you need to be in the Echo VR lounge discord. (https://discord.gg/X5Bx4fDdBG)
 This is built for the Meta Quest headsets, this will not work on a regular android device.
+If you plan to build the installer yourself, you'll need the Unity Editor. I've built all my APKs on 6.3 LTS (6000.3.18f1)
+There is also a problem with meta naming files the same, which I have an editor script to allow the project to successfully build. 
 
 ## Signed release manifest (verifier core)
 
