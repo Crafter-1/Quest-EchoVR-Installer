@@ -456,9 +456,10 @@ public class Download : MonoBehaviour
         }
 
         _extractionStarted = true;
-        StartCoroutine(_extractionComplete
-            ? FinishDataSetup()
-            : UnzipData(_downloadedZipPath));
+        if (_extractionComplete)
+            FinishDataSetup();
+        else
+            StartCoroutine(UnzipData(_downloadedZipPath));
     }
 
     #endregion
