@@ -7,6 +7,17 @@ dependencies {
     implementation fileTree(dir: 'libs', include: ['*.jar'])
 **DEPS**}
 
+// The file provider's res folder is in the Unity project, wherever that was cloned.
+// Gradle runs from a folder inside it (Library/Bee/...), so look upward for it.
+def fileProviderRes = null
+for (def dir = projectDir; dir != null && fileProviderRes == null; dir = dir.parentFile) {
+    def candidate = new File(dir, 'AndroidLibs/FileProviderRes/src/main/res')
+    if (candidate.isDirectory())
+        fileProviderRes = candidate
+}
+if (fileProviderRes == null)
+    throw new GradleException("AndroidLibs/FileProviderRes/src/main/res was not found above ${projectDir}")
+
 android {
     namespace "com.unity3d.player"
     ndkPath "**NDKPATH**"
@@ -21,7 +32,7 @@ android {
 
     sourceSets {
         main {
-            res.srcDirs += ['D:/Unity/Projects/QuestEVRInstaller/AndroidLibs/FileProviderRes/src/main/res']
+            res.srcDirs += [fileProviderRes]
         }
     }
 
